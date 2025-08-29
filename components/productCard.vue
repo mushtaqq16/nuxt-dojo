@@ -50,7 +50,7 @@
           Added ✓
         </button>
 
-        <!-- Optional: Quick view / wishlist icons (placeholders) -->
+        <!-- Optional: Quick view / wishlist icons (placeholder) -->
         <button
           class="p-2 rounded-lg border hover:bg-gray-50 transition"
           aria-label="Quick View"
@@ -67,10 +67,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed } from 'vue'
+
+// Use your composable-based cart (no Pinia here)
+const { cart, addItem, removeItem } = useCart()
 
 type Product = {
-  id: string | number
+  id: number
   title: string
   image: string
   price: number
@@ -78,25 +81,18 @@ type Product = {
 
 const props = defineProps<{
   product: Product
-  /** If you want to control initial state from parent */
-  initialInCart?: boolean
-  /** Currency symbol to show (default: ₨ or $ depending on your preference) */
+  /** Currency symbol to show (default: ₨) */
   currency?: string
 }>()
 
 const emit = defineEmits<{
-  /** Fired when user adds the item */
-  (e: 'add', payload: { id: Product['id'], product: Product }): void
-  /** Fired when user removes the item */
-  (e: 'remove', payload: { id: Product['id'], product: Product }): void
+  (e: 'add', payload: { id: Product['id']; product: Product }): void
+  (e: 'remove', payload: { id: Product['id']; product: Product }): void
 }>()
 
-// Local state (works standalone). For global cart, see notes below.
-const inCart = ref(!!props.initialInCart)
-
-watch(() => props.initialInCart, (val) => {
-  if (typeof val === 'boolean') inCart.value = val
-})
+const inCart = computed(() =>
+  cart.value.some(i => i.id === props.product.id)
+)
 
 const currency = computed(() => props.currency ?? '₨')
 
@@ -109,12 +105,13 @@ function formatPrice(n: number) {
 }
 
 function add() {
-  inCart.value = true
-  emit('add', { id: props.product.id, product: props.product })
+  const p = props.product
+  addItem({ id: p.id, title: p.title, price: p.price, image: p.image }, 1)
+  emit('add', { id: p.id, product: p })
 }
 
 function remove() {
-  inCart.value = false
+  removeItem(props.product.id)
   emit('remove', { id: props.product.id, product: props.product })
 }
 </script>

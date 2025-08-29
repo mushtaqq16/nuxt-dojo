@@ -3,21 +3,21 @@
     <div class="bg-white rounded-2xl shadow-lg overflow-hidden max-w-3xl mx-auto">
       <!-- Product Image -->
       <img
-        :src="product?.image"
-        :alt="product?.title || 'Product image'"
+        :src="imageSrc"
+        :alt="titleText"
         class="w-full h-80 object-contain bg-gray-50 p-6"
       />
 
       <!-- Product Info -->
       <div class="p-6">
-        <h1 class="text-2xl font-bold mb-2">{{ product?.title }}</h1>
+        <h1 class="text-2xl font-bold mb-2">{{ titleText }}</h1>
         <p class="text-gray-500 mb-4">{{ product?.description }}</p>
 
         <div class="flex items-center justify-between">
           <span class="text-2xl font-bold text-blue-600">
-            ${{ product ? product.price.toFixed(2) : '' }}
+            {{ formattedPrice }}
           </span>
-          <span class="text-sm text-gray-400">ID: {{ product?.id }}</span>
+          <span class="text-sm text-gray-400">ID: {{ product?.id ?? '—' }}</span>
         </div>
 
         <!-- Actions -->
@@ -47,8 +47,6 @@
 </template>
 
 <script setup lang="ts">
-import { useCart } from '~/composables/useCart'
-
 interface Product {
   id: number
   title: string
@@ -59,14 +57,27 @@ interface Product {
 
 const route = useRoute()
 const router = useRouter()
-const id = route.params.id as string
+
+// Handle string | string[] safely for TypeScript
+const idParam = route.params.id
+const id = Array.isArray(idParam) ? idParam[0] : idParam
 
 const { data: product } = await useFetch<Product>(`https://fakestoreapi.com/products/${id}`)
+
+// Nuxt auto-imports composables in /composables, so no manual import needed:
+// const { useCart } = await import('~/composables/useCart')  // not needed if you have composables/useCart.ts
 const { addItem } = useCart()
 
+// Computed helpers to avoid template type errors
+const formattedPrice = computed(() =>
+  product.value ? `$${product.value.price.toFixed(2)}` : ''
+)
+const imageSrc = computed(() => product.value?.image ?? '/images/placeholder.png')
+const titleText = computed(() => product.value?.title ?? 'Product')
+
 const addToCart = () => {
-  if (!product.value) return
   const p = product.value
+  if (!p) return
   addItem({ id: p.id, title: p.title, price: p.price, image: p.image }, 1)
 }
 
