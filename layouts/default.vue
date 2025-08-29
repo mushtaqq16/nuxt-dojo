@@ -12,7 +12,7 @@
           >
             <div class="w-10 h-10 md:w-12 md:h-12 rounded-lg overflow-hidden shadow-sm ring-1 ring-gray-200 transition-transform duration-300 group-hover:scale-105">
               <video 
-                src="/assets/videos/gb.mp4" 
+                src="../public/videos/gb.mp4" 
                 autoplay 
                 loop 
                 muted 
